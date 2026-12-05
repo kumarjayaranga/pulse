@@ -1,0 +1,47 @@
+{
+  "name": "pulse-router",
+  "version": "0.1.0",
+  "description": "Ultra-lightweight local-to-cloud AI smart router: an OpenAI- and Anthropic-compatible proxy that sends easy prompts to local models (Ollama, LM Studio, llama.cpp) and escalates hard ones to cloud frontier APIs, with a live Liquid Glass dashboard.",
+  "type": "module",
+  "bin": {
+    "pulse": "bin/pulse.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "assets"
+  ],
+  "scripts": {
+    "start": "node bin/pulse.js",
+    "demo": "node bin/pulse.js --demo",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "keywords": [
+    "llm",
+    "router",
+    "proxy",
+    "openai",
+    "anthropic",
+    "claude",
+    "gemini",
+    "ollama",
+    "lm-studio",
+    "llama.cpp",
+    "local-ai",
+    "ai-gateway"
+  ],
+  "author": "Kumar Jayaranga <info@kumarjayaranga.com> (https://kumarjayaranga.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/kumarjayaranga/pulse#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kumarjayaranga/pulse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kumarjayaranga/pulse/issues"
+  }
+}

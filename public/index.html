@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pulse · AI Router</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <img src="/logo.svg" alt="" width="34" height="34" />
+      <div>
+        <div class="brand-name">Pulse</div>
+        <div class="brand-sub">Local-to-cloud AI router <span id="version"></span></div>
+      </div>
+    </div>
+    <button class="endpoint" id="copyEndpoint" title="Copy the API base URL">
+      <span class="live-dot" id="liveDot"></span>
+      <code id="endpoint">http://localhost:8080/v1</code>
+      <span class="endpoint-copy" id="copyLabel">Copy</span>
+    </button>
+    <div class="segmented" id="mode" role="radiogroup" aria-label="Routing mode">
+      <span class="seg-thumb"></span>
+      <button role="radio" data-mode="local">Local</button>
+      <button role="radio" data-mode="auto">Auto</button>
+      <button role="radio" data-mode="cloud">Cloud</button>
+    </div>
+  </header>
+
+  <div class="banner glass" id="demoBanner" hidden>Demo traffic: simulated requests, no models are called. Restart without <code>--demo</code> for real routing.</div>
+
+  <main class="grid">
+    <section class="card glass flow-card">
+      <div class="card-head">
+        <h2>Live traffic</h2>
+        <div class="legend">
+          <span><i class="sw local"></i>Local</span>
+          <span><i class="sw cloud"></i>Cloud</span>
+          <span><i class="sw fail"></i>Failover</span>
+          <span><i class="sw priv"></i>Private</span>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="flow"></canvas>
+        <div class="node" data-node="apps">
+          <div class="node-title">Your apps</div>
+          <div class="node-sub">Cursor · Claude Code · scripts</div>
+          <div class="node-count" id="nApps">0</div>
+        </div>
+        <div class="node hub" data-node="hub">
+          <img src="/logo.svg" alt="" width="40" height="40" />
+          <div class="node-title">Pulse</div>
+          <div class="node-sub" id="hubSub">classifier &lt;1 ms</div>
+        </div>
+        <div class="node local" data-node="local">
+          <div class="node-title"><i class="dot"></i>Local</div>
+          <div class="node-sub" id="localSub">no model found</div>
+          <div class="node-count" id="nLocal">0</div>
+        </div>
+        <div class="node cloud" data-node="cloud">
+          <div class="node-title"><i class="dot"></i>Cloud</div>
+          <div class="node-sub" id="cloudSub">no key set</div>
+          <div class="node-count" id="nCloud">0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi glass">
+        <div class="kpi-label">Saved <span class="muted">(est.)</span></div>
+        <div class="kpi-value accent" id="kSaved">$0.00</div>
+        <div class="kpi-foot" id="kSavedFoot">vs. sending everything to cloud</div>
+      </div>
+      <div class="kpi glass">
+        <div class="kpi-label">Kept local</div>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18" /><circle class="ring-fg" id="ring" cx="22" cy="22" r="18" /></svg>
+          <div class="kpi-value" id="kShare">0%</div>
+        </div>
+        <div class="kpi-foot" id="kShareFoot">0 of 0 requests</div>
+      </div>
+      <div class="kpi glass">
+        <div class="kpi-label">Tokens on-device</div>
+        <div class="kpi-value" id="kTokens">0</div>
+        <div class="kpi-foot" id="kTokensFoot">0 sent to cloud</div>
+      </div>
+      <div class="kpi glass">
+        <div class="kpi-label">Latency p50</div>
+        <div class="kpi-split">
+          <div><span class="pill-dot local"></span><b id="kLatL">–</b></div>
+          <div><span class="pill-dot cloud"></span><b id="kLatC">–</b></div>
+        </div>
+        <div class="kpi-foot" id="kLatFoot">time to first token: –</div>
+      </div>
+    </section>
+
+    <section class="card glass latency-card">
+      <div class="card-head"><h2>Latency</h2><span class="muted small">last 48 requests</span></div>
+      <canvas id="latency"></canvas>
+      <div class="lat-stats">
+        <div><span class="muted">Failovers</span><b id="kFail">0</b></div>
+        <div><span class="muted">Private</span><b id="kPriv">0</b></div>
+        <div><span class="muted">Errors</span><b id="kErr">0</b></div>
+        <div><span class="muted">Cloud spend</span><b id="kSpent">$0.00</b></div>
+      </div>
+    </section>
+
+    <section class="card glass rules-card">
+      <div class="card-head"><h2>Routing rules</h2><span class="muted small" id="savedNote"></span></div>
+      <label class="slider-row">
+        <span>Escalate when complexity ≥ <b id="thVal">0.50</b></span>
+        <input type="range" id="threshold" min="0" max="1" step="0.05" />
+      </label>
+      <div class="toggles">
+        <label class="toggle"><span><b>Privacy guard</b><small>Secrets, PII &amp; health data never leave the machine</small></span><input type="checkbox" data-rule="privacyGuard" /><i></i></label>
+        <label class="toggle"><span><b>Auto-failover</b><small>Retry on the other side if a backend is down or slow</small></span><input type="checkbox" data-rule="failover" /><i></i></label>
+        <label class="toggle"><span><b>Tool calls → cloud</b><small>Agentic requests with tools escalate</small></span><input type="checkbox" data-rule="toolsToCloud" /><i></i></label>
+        <label class="toggle"><span><b>Vision → cloud</b><small>Prompts with images escalate</small></span><input type="checkbox" data-rule="visionToCloud" /><i></i></label>
+      </div>
+      <label class="slider-row">
+        <span>Local first-token timeout <b id="toVal">25 s</b></span>
+        <input type="range" id="timeout" min="3" max="90" step="1" />
+      </label>
+      <div class="selects">
+        <label><span>Local model</span><select id="localModel"></select></label>
+        <label><span>Cloud provider</span><select id="cloudProvider"></select></label>
+      </div>
+    </section>
+
+    <section class="card glass preview-card">
+      <div class="card-head"><h2>Route preview</h2><span class="muted small">no model is called</span></div>
+      <textarea id="previewText" rows="4" placeholder="Paste a prompt to see where Pulse would send it…">Refactor this function to remove the race condition and explain the trade-offs</textarea>
+      <div class="preview-opts">
+        <label class="chk"><input type="checkbox" id="pvTools" /> has tools</label>
+        <label class="chk"><input type="checkbox" id="pvImage" /> has image</label>
+        <button class="btn" id="previewBtn">Preview</button>
+      </div>
+      <div class="preview-out" id="previewOut" hidden>
+        <div class="pv-top"><span class="route-pill" id="pvRoute">–</span><span class="pv-reason" id="pvReason"></span></div>
+        <div class="meter"><i id="pvMeter"></i><b class="meter-th" id="pvTh"></b></div>
+        <div class="pv-signals" id="pvSignals"></div>
+      </div>
+    </section>
+
+    <section class="card glass backends-card">
+      <div class="card-head"><h2>Backends</h2><button class="btn ghost small" id="rescan">Rescan</button></div>
+      <ul class="backends" id="backends"></ul>
+    </section>
+
+    <section class="card glass log-card">
+      <div class="card-head"><h2>Recent requests</h2><span class="muted small" id="logCount"></span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Route</th><th>Model</th><th>Complexity</th><th class="num">Tokens</th><th class="num">Latency</th><th>Why</th></tr></thead>
+          <tbody id="log"><tr class="empty"><td colspan="7">Waiting for the first request… point any OpenAI- or Anthropic-compatible tool at the URL above.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card glass connect-card">
+      <div class="card-head"><h2>Connect a tool</h2></div>
+      <div class="tabs" id="tabs">
+        <button data-tab="curl" class="on">curl</button>
+        <button data-tab="python">Python</button>
+        <button data-tab="claude">Claude Code</button>
+        <button data-tab="cursor">Cursor</button>
+      </div>
+      <pre class="code"><code id="snippet"></code></pre>
+      <button class="btn ghost small" id="copySnippet">Copy snippet</button>
+    </section>
+  </main>
+
+  <footer class="footer glass">
+    <div class="foot-left">
+      <img src="/logo.svg" alt="" width="22" height="22" />
+      <span>Pulse is open source (MIT) · Built by <a href="https://kumarjayaranga.com" target="_blank" rel="noopener">Kumar Jayaranga</a></span>
+      <a class="muted" href="https://github.com/kumarjayaranga/pulse" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <a class="cta" href="mailto:info@kumarjayaranga.com?subject=Custom%20AI%20infrastructure">
+      <span>Need custom AI infrastructure or enterprise automation?</span>
+      <b>info@kumarjayaranga.com →</b>
+    </a>
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" fill="none" role="img" aria-label="Pulse">
+  <defs>
+    <linearGradient id="w-bg" x1="8" y1="6" x2="60" y2="66" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#23272e"/>
+      <stop offset="1" stop-color="#0b0d10"/>
+    </linearGradient>
+    <linearGradient id="w-sheen" x1="36" y1="6" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="60" height="60" rx="17" fill="url(#w-bg)"/>
+  <rect x="6" y="6" width="60" height="30" rx="17" fill="url(#w-sheen)"/>
+  <rect x="6.5" y="6.5" width="59" height="59" rx="16.5" stroke="#fff" stroke-opacity=".14"/>
+  <path d="M15 39h9l4.5-10 6.5 19 6-25 4.5 16H51" stroke="#a7d707" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="54.5" cy="39" r="8" stroke="#a7d707" stroke-opacity=".3" stroke-width="1.6"/>
+  <circle cx="54.5" cy="39" r="4.2" fill="#a7d707"/>
+  <text x="86" y="50" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="40" font-weight="650" letter-spacing="-1" fill="#8a9099">Pulse</text>
+</svg>
