@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -43,7 +44,7 @@ const publicLocal = (b) => ({ provider: b.provider, label: b.label, base: b.base
  * @param {boolean} [opts.persist]  save rule changes to ~/.pulse/config.json
  * @param {string} [opts.apiKey]    optional key clients must present on /v1/*
  */
-export function createPulse({ rules, clouds = [], locals = [], probes, persist = true, apiKey = null, allowRemote = false, cloudTimeoutMs = 120_000 }) {
+export function createPulse({ rules, clouds = [], locals = [], probes, persist = true, apiKey = null, cloudTimeoutMs = 120_000 }) {
   const files = loadStatic();
   const sseClients = new Set();
   const app = {
@@ -104,7 +105,11 @@ export function createPulse({ rules, clouds = [], locals = [], probes, persist =
     const p = url.pathname.replace(/\/+$/, '') || '/';
 
     // Guard against DNS rebinding and drive-by requests from web pages: this server holds API keys.
-    if (!allowRemote && !LOCAL_HOST.test(req.headers.host || '')) return json(res, 403, { error: { message: 'Host not allowed' } });
+    // A non-local Host (a tunnel, or --host) may only reach /v1/*, and only when PULSE_API_KEY is set.
+    // The dashboard and its rule API stay local-only in every case.
+    if (!LOCAL_HOST.test(req.headers.host || '') && !(apiKey && p.startsWith('/v1'))) {
+      return json(res, 403, { error: { message: 'Host not allowed. Remote access needs PULSE_API_KEY and is limited to /v1.' } });
+    }
     const origin = req.headers.origin;
     if (origin && !LOCAL_ORIGIN.test(origin)) return json(res, 403, { error: { message: 'Cross-origin requests are not allowed' } });
     if (origin) {
@@ -121,7 +126,7 @@ export function createPulse({ rules, clouds = [], locals = [], probes, persist =
         if (req.headers[HOP_HEADER]) return json(res, 508, { error: { message: 'Pulse is configured to call itself. Check PULSE_*_BASE_URL / PULSE_LOCAL_URL.' } });
         if (apiKey) {
           const given = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || req.headers['x-api-key'];
-          if (given !== apiKey) return json(res, 401, { error: { message: 'Invalid or missing Pulse API key' } });
+          if (!sameSecret(given, apiKey)) return json(res, 401, { error: { message: 'Invalid or missing Pulse API key' } });
         }
         if (req.method === 'GET' && p === '/v1/models') return json(res, 200, modelList(app));
         if (req.method === 'POST' && p === '/v1/chat/completions') return await handleChat(app, req, res, 'openai', await readJson(req));
@@ -194,6 +199,12 @@ export function createPulse({ rules, clouds = [], locals = [], probes, persist =
     });
 
   return { app, server, rediscover };
+}
+
+function sameSecret(given, expected) {
+  const a = Buffer.from(String(given || ''));
+  const b = Buffer.from(String(expected));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function modelList(app) {

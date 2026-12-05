@@ -291,6 +291,7 @@ Pulse deliberately ignores `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL`: you will 
 ## Security
 
 * Binds to `127.0.0.1` only. Binding to another interface is refused unless `PULSE_API_KEY` is set.
+* Requests that arrive with a non-localhost `Host` (through a tunnel or `--host`) can only use `/v1/*`, and only with `PULSE_API_KEY`. The dashboard and its rules API answer to localhost only, key or not.
 * Rejects requests whose `Host` is not localhost (DNS-rebinding protection) and requests from web pages on other origins, so a website you visit cannot spend your API credits through Pulse.
 * Dashboard changes require `application/json`, which browsers cannot send cross-site without a preflight.
 * Detects and refuses requests that loop back into Pulse.
@@ -308,7 +309,7 @@ Pulse deliberately ignores `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL`: you will 
 
 ```bash
 git clone https://github.com/kumarjayaranga/pulse && cd pulse
-npm test          # 35 tests: classifier, router, streaming, tools, failover, privacy, both API shapes
+npm test          # 37 tests: classifier, router, streaming, tools, failover, privacy, both API shapes
 npm run demo      # dashboard with simulated traffic
 npm start
 ```

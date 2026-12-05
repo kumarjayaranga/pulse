@@ -97,8 +97,8 @@ export const localBackend = (base, models = ['mock-local']) => ({
 
 export const anthropicCloud = (base) => ({ kind: 'cloud', provider: 'anthropic', label: 'Anthropic', api: 'anthropic', baseUrl: base, apiKey: 'sk-ant-test', model: 'claude-opus-5-5' });
 
-export async function startPulse({ locals = [], clouds = [], rules = {} } = {}) {
-  const { app, server } = createPulse({ rules, locals, clouds, persist: false, probes: [] });
+export async function startPulse({ locals = [], clouds = [], rules = {}, apiKey = null } = {}) {
+  const { app, server } = createPulse({ rules, locals, clouds, persist: false, probes: [], apiKey });
   const port = await listen(server);
   app.port = port;
   return { app, server, port, url: (p) => `http://127.0.0.1:${port}${p}` };
@@ -115,3 +115,16 @@ export async function readSSE(res) {
 
 export const post = (url, body, headers = {}) =>
   fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+
+/** Raw request with a chosen Host header (fetch does not let you override Host). */
+export function rawRequest(port, { method = 'GET', path = '/', host, headers = {}, body } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port, method, path, headers: { host, ...headers } }, (res) => {
+      let data = '';
+      res.on('data', (c) => (data += c));
+      res.on('end', () => resolve({ status: res.statusCode, body: data }));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}

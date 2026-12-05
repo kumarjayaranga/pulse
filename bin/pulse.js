@@ -87,7 +87,7 @@ async function main() {
 
   const clouds = cloudProvidersFromEnv();
   const locals = await discoverLocal();
-  const { app, server, rediscover } = createPulse({ rules: loadRules(), clouds, locals, apiKey, allowRemote: !local });
+  const { app, server, rediscover } = createPulse({ rules: loadRules(), clouds, locals, apiKey });
 
   const wanted = args.port || Number(process.env.PULSE_PORT) || 8080;
   let port;

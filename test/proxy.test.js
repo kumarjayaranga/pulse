@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
-import { anthropicCloud, localBackend, mockAnthropic, mockOpenAI, post, readSSE, startPulse } from './helpers.js';
+import { anthropicCloud, localBackend, mockAnthropic, mockOpenAI, post, rawRequest, readSSE, startPulse } from './helpers.js';
 
 const closers = [];
 after(async () => {
@@ -253,6 +253,25 @@ describe('server', () => {
     const res = await post(p.url('/v1/chat/completions'), HARD, { origin: 'https://evil.example' });
     assert.equal(res.status, 403);
     assert.equal(a.seen.length, 0);
+  });
+
+  test('a tunnel Host reaches /v1 only with the Pulse API key', async () => {
+    const p = await startPulse({ apiKey: 'secret-key', locals: [localBackend('http://127.0.0.1:9')] });
+    closers.push(() => p.app.close());
+    const host = 'abc.trycloudflare.com';
+    assert.equal((await rawRequest(p.port, { path: '/v1/models', host, headers: { authorization: 'Bearer secret-key' } })).status, 200);
+    assert.equal((await rawRequest(p.port, { path: '/v1/models', host, headers: { authorization: 'Bearer wrong' } })).status, 401);
+    assert.equal((await rawRequest(p.port, { path: '/v1/models', host })).status, 401);
+    // The dashboard and its rule API are never reachable through a remote Host, key or not.
+    const rules = await rawRequest(p.port, { method: 'POST', path: '/pulse/api/rules', host, headers: { authorization: 'Bearer secret-key', 'content-type': 'application/json' }, body: '{"privacyGuard":false}' });
+    assert.equal(rules.status, 403);
+    assert.equal((await rawRequest(p.port, { path: '/', host })).status, 403);
+    assert.equal(p.app.rules.privacyGuard, true);
+  });
+
+  test('a remote Host is refused when no Pulse API key is set', async () => {
+    const { p } = await setup();
+    assert.equal((await rawRequest(p.port, { path: '/v1/models', host: 'evil.example' })).status, 403);
   });
 
   test('dashboard rule updates require JSON and are sanitised', async () => {
