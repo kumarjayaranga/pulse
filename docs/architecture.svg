@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Pulse architecture: tools send requests to Pulse on localhost, which classifies, routes and translates them to local models or cloud APIs, with failover and a live dashboard">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#14181d"/>
+      <stop offset="1" stop-color="#0b0d10"/>
+    </linearGradient>
+    <radialGradient id="glowL" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(980 150) scale(320 220)">
+      <stop stop-color="#a7d707" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#a7d707" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowC" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(980 420) scale(320 220)">
+      <stop stop-color="#9fb8ff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#9fb8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".03"/>
+    </linearGradient>
+    <marker id="aL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a7d707"/></marker>
+    <marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#9fb8ff"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a9099"/></marker>
+    <marker id="aF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#ffb547"/></marker>
+  </defs>
+
+  <rect width="1200" height="560" rx="28" fill="url(#bg)"/>
+  <rect width="1200" height="560" fill="url(#glowL)"/>
+  <rect width="1200" height="560" fill="url(#glowC)"/>
+
+  <!-- Tools -->
+  <text x="40" y="58" fill="#8a9099" font-size="13" font-weight="600" letter-spacing="1.2">YOUR TOOLS</text>
+  <g font-size="15" fill="#f2f4f7">
+    <rect x="40" y="80" width="210" height="76" rx="18" fill="url(#glass)" stroke="#fff" stroke-opacity=".12"/>
+    <text x="60" y="113" font-weight="600">Claude Code</text>
+    <text x="60" y="136" fill="#8a9099" font-size="12.5">Anthropic Messages API</text>
+    <rect x="40" y="172" width="210" height="76" rx="18" fill="url(#glass)" stroke="#fff" stroke-opacity=".12"/>
+    <text x="60" y="205" font-weight="600">Cursor · Continue · Cline</text>
+    <text x="60" y="228" fill="#8a9099" font-size="12.5">OpenAI-compatible</text>
+    <rect x="40" y="264" width="210" height="76" rx="18" fill="url(#glass)" stroke="#fff" stroke-opacity=".12"/>
+    <text x="60" y="297" font-weight="600">Scripts &amp; agents</text>
+    <text x="60" y="320" fill="#8a9099" font-size="12.5">OpenAI / Anthropic SDKs</text>
+  </g>
+  <path d="M250 118 C 300 118, 300 210, 340 210" stroke="#8a9099" stroke-width="1.6" fill="none" marker-end="url(#aG)"/>
+  <path d="M250 210 L 340 210" stroke="#8a9099" stroke-width="1.6" fill="none" marker-end="url(#aG)"/>
+  <path d="M250 302 C 300 302, 300 210, 340 210" stroke="#8a9099" stroke-width="1.6" fill="none" marker-end="url(#aG)"/>
+
+  <!-- Pulse -->
+  <rect x="345" y="70" width="400" height="420" rx="26" fill="url(#glass)" stroke="#a7d707" stroke-opacity=".45" stroke-width="1.4"/>
+  <g transform="translate(369 92) scale(.6)">
+    <rect x="2" y="2" width="60" height="60" rx="17" fill="#15181d"/>
+    <rect x="2.5" y="2.5" width="59" height="59" rx="16.5" stroke="#fff" stroke-opacity=".16" fill="none"/>
+    <path d="M11 35h9l4.5-10 6.5 19 6-25 4.5 16H47" stroke="#a7d707" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="50.5" cy="35" r="4.2" fill="#a7d707"/>
+  </g>
+  <text x="418" y="113" fill="#f2f4f7" font-size="19" font-weight="650">Pulse</text>
+  <text x="418" y="133" fill="#8a9099" font-size="12.5">localhost:8080 · zero dependencies</text>
+
+  <g font-size="14" fill="#f2f4f7">
+    <rect x="369" y="158" width="352" height="50" rx="14" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".1"/>
+    <text x="387" y="188" font-weight="600">/v1/chat/completions · /v1/messages</text>
+
+    <rect x="369" y="220" width="352" height="62" rx="14" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".1"/>
+    <text x="387" y="246" font-weight="600">Micro-classifier</text>
+    <text x="387" y="268" fill="#8a9099" font-size="12.5">complexity · privacy · size, under 1 ms, no model call</text>
+
+    <rect x="369" y="294" width="352" height="62" rx="14" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".1"/>
+    <text x="387" y="320" font-weight="600">Router + failover chain</text>
+    <text x="387" y="342" fill="#8a9099" font-size="12.5">rules · first-token timeout · privacy pin</text>
+
+    <rect x="369" y="368" width="352" height="50" rx="14" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".1"/>
+    <text x="387" y="398" font-weight="600">Translators  OpenAI ⇄ Anthropic</text>
+
+    <rect x="369" y="430" width="352" height="44" rx="14" fill="#a7d707" fill-opacity=".1" stroke="#a7d707" stroke-opacity=".4"/>
+    <text x="387" y="457" font-weight="600" fill="#a7d707">Live dashboard</text>
+    <text x="510" y="457" fill="#8a9099" font-size="12.5">traffic · savings · latency · rules</text>
+  </g>
+
+  <!-- Local -->
+  <text x="840" y="58" fill="#a7d707" font-size="13" font-weight="600" letter-spacing="1.2">LOCAL · $0<tspan fill="#8a9099" font-weight="500" letter-spacing="0"> · easy and private prompts</tspan></text>
+  <rect x="840" y="80" width="320" height="150" rx="22" fill="url(#glass)" stroke="#a7d707" stroke-opacity=".35"/>
+  <g font-size="15" fill="#f2f4f7">
+    <circle cx="866" cy="117" r="5" fill="#a7d707"/><text x="882" y="122" font-weight="600">Ollama</text>
+    <circle cx="866" cy="153" r="5" fill="#a7d707"/><text x="882" y="158" font-weight="600">LM Studio</text>
+    <circle cx="866" cy="189" r="5" fill="#a7d707"/><text x="882" y="194" font-weight="600">llama.cpp</text><text x="960" y="194" fill="#8a9099" font-size="12.5">· any OpenAI-compatible server</text>
+  </g>
+
+  <!-- Cloud -->
+  <text x="840" y="318" fill="#9fb8ff" font-size="13" font-weight="600" letter-spacing="1.2">CLOUD · FRONTIER<tspan fill="#8a9099" font-weight="500" letter-spacing="0"> · complex, tools, vision</tspan></text>
+  <rect x="840" y="340" width="320" height="150" rx="22" fill="url(#glass)" stroke="#9fb8ff" stroke-opacity=".35"/>
+  <g font-size="15" fill="#f2f4f7">
+    <circle cx="866" cy="377" r="5" fill="#9fb8ff"/><text x="882" y="382" font-weight="600">Anthropic</text><text x="964" y="382" fill="#8a9099" font-size="12.5">· native pass-through</text>
+    <circle cx="866" cy="413" r="5" fill="#9fb8ff"/><text x="882" y="418" font-weight="600">OpenAI</text>
+    <circle cx="866" cy="449" r="5" fill="#9fb8ff"/><text x="882" y="454" font-weight="600">Google Gemini</text>
+  </g>
+
+  <!-- Routes -->
+  <path d="M745 300 C 790 300, 790 155, 834 155" stroke="#a7d707" stroke-width="2.4" fill="none" marker-end="url(#aL)"/>
+  <path d="M745 330 C 790 330, 790 415, 834 415" stroke="#9fb8ff" stroke-width="2.4" fill="none" marker-end="url(#aC)"/>
+  <path d="M1140 232 L 1140 334" stroke="#ffb547" stroke-width="1.8" stroke-dasharray="5 5" fill="none" marker-end="url(#aF)"/>
+  <text x="1128" y="276" fill="#ffb547" font-size="12.5" font-weight="600" text-anchor="end">offline / too slow → failover</text>
+
+  <text x="40" y="530" fill="#5d636b" font-size="12">Sensitive prompts are pinned local and never fail over. Failover happens only before the first byte reaches your app.</text>
+  <text x="1160" y="530" fill="#5d636b" font-size="12" text-anchor="end">github.com/kumarjayaranga/pulse</text>
+</svg>

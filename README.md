@@ -93,6 +93,11 @@ Use the **Route preview** card in the dashboard to see where any prompt would go
 
 ## Architecture
 
+<p align="center"><img src="docs/architecture.svg" alt="Pulse architecture: tools send requests to Pulse, which classifies, routes and translates them to local models or cloud APIs, with failover" width="100%" /></p>
+
+<details>
+<summary>Same diagram as Mermaid</summary>
+
 ```mermaid
 flowchart LR
     subgraph apps["Your tools"]
@@ -128,6 +133,8 @@ flowchart LR
     local -. "offline or too slow → failover" .-> cloud
     RT --> ST --> UI
 ```
+
+</details>
 
 The proxy is about 1,800 lines of dependency-free JavaScript, plus a no-build dashboard:
 
